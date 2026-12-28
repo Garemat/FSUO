@@ -1,0 +1,60 @@
+name: Check for new game data
+
+# Looks for a newer FSUO-backend release. If the app still passes its tests with it,
+# the new version is saved to data.version and a new app release is started.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Compare versions
+        id: compare
+        run: |
+          latest=$(gh release view --repo Garemat/FSUO-backend --json tagName --jq .tagName)
+          current=$(cat data.version)
+          echo "The app uses $current. The newest game data is $latest."
+          if [ "$latest" != "$current" ]; then
+            echo "$latest" > data.version
+            echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v6
+        if: steps.compare.outputs.latest
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.compare.outputs.latest
+      - name: Test the app with the new data
+        if: steps.compare.outputs.latest
+        run: ./gradlew testDebugUnitTest
+
+      - name: Save and release
+        if: steps.compare.outputs.latest
+        env:
+          LATEST: ${{ steps.compare.outputs.latest }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: use game data $LATEST" data.version
+          git push origin main
+          # A push made by a workflow does not start other workflows, so start the release here.
+          gh workflow run release.yml --ref main

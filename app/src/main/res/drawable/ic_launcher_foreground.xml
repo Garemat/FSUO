@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Four map sectors around a central objective -->
+    <path android:strokeColor="#D4B36E" android:strokeWidth="3"
+        android:pathData="M34,46V34H46 M62,34H74V46 M74,62V74H62 M46,74H34V62" />
+    <path android:strokeColor="#D4B36E" android:strokeWidth="2.5"
+        android:pathData="M54,38V46 M54,62V70 M38,54H46 M62,54H70" />
+    <path android:fillColor="#D4B36E" android:pathData="M54,48.5L59.5,54L54,59.5L48.5,54Z" />
+</vector>

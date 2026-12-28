@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+.kotlin/
+.idea/
+.DS_Store
+/build/
+/app/build/
+local.properties
+# Signing keys and Play credentials must never be committed
+*.jks
+*.keystore
+play-service-account.json
