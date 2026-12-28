@@ -17,6 +17,9 @@ on:
         type: choice
         options: [patch, minor, major]
         default: patch
+      commit:
+        description: Leave empty. Used by the game data update to name the exact version to build
+        type: string
 
 permissions:
   contents: write
@@ -31,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-java@v6
         with:
@@ -82,7 +86,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$APP_VERSION" release/* --target "$GITHUB_SHA" \
+          gh release create "$APP_VERSION" release/* --target "$(git rev-parse HEAD)" \
             --title "FSUO Companion $APP_VERSION" --generate-notes \
             --notes "Game data $(cat data.version). To install, download the .apk file on an Android phone and open it."
 
