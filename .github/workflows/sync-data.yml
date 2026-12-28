@@ -57,4 +57,5 @@ jobs:
           git commit -m "chore: use game data $LATEST" data.version
           git push origin main
           # A push made by a workflow does not start other workflows, so start the release here.
-          gh workflow run release.yml --ref main
+          # Name the commit: right after a push GitHub may still hand out the previous one.
+          gh workflow run release.yml --ref main -f commit="$(git rev-parse HEAD)"
